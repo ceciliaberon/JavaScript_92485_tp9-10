@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de entrenamiento | Trabajo práctico 9 y 10</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="encabezado">
+      <p class="etiqueta">Trabajo practico 9 y 10 de CODERHOUSE - JAVASCRIPT</p>
+      <h1>Simulador de entrenamiento</h1>
+      <p>Elegi las actividades que te gusta, calcula las calorias, mira los precios y paga por lo que queres</p>
+    </header>
+
+    <div class="acciones-reinicio">
+      <button id="boton-refrescar" type="button" class="boton boton-secundario">Refrescar página</button>
+      <span class="nota">Reinicia tu selección de los días y la semana generada.</span>
+    </div>
+
+    <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
+
+    <section class="panel" aria-labelledby="titulo-rutinas">
+      <div class="cabecera-seccion">
+        <div>
+          <p class="paso">CATÁLOGO DE RUTINAS</p>
+          <h2 id="titulo-rutinas">Actividades propuetas del <area shape="default" coords="" href="" alt=""></h2>
+          <p class="texto-secundario">Cada actividad tiene una cantidad de ejercicios y un precio según su plan (valores ficticios).</p>
+          <p id="resumen" class="texto-secundario"></p>
+        </div>
+        <span class="insignia">ACTUALIZADO</span>
+      </div>
+      <div class="zona-carga">
+        <p id="estado-carga" class="estado-carga" role="status" aria-live="polite">Preparando catálogo...</p>
+        <div class="controles-carga">
+          <button id="boton-recargar" type="button" class="boton boton-secundario">Volver a cargar catálogo</button>
+          <button id="boton-error" type="button" class="boton boton-prueba">Probar error de carga</button>
+        </div>
+      </div>
+      <div class="filtros">
+        <label>Buscar por nombre
+          <input id="busqueda" type="search" placeholder="Ej.: Yoga">
+        </label>
+        <label>Filtrar por nivel
+          <select id="filtro-nivel">
+            <option value="Todos">Todos los niveles</option>
+            <option value="Principiante">Principiante</option>
+            <option value="Intermedio">Intermedio</option>
+            <option value="Avanzado">Avanzado</option>
+          </select>
+        </label>
+      </div>
+      <p class="nota">Básico: 1–4 ejercicios · $8.000 | Intermedio: 5–8 · $12.000 | Avanzado: 9–12 · $16.000.</p>
+      <div id="contenedor-rutinas" class="lista-rutinas" aria-live="polite"></div>
+    </section>
+
+    <section class="panel panel-destacado" aria-labelledby="titulo-plan">
+      <p class="paso">PASO 2 · ORGANIZAR</p>
+      <h2 id="titulo-plan">Actividades seleccionadas</h2>
+      <p class="texto-secundario">Seleccioná actividades o el Plan Full. Sumar minutos no modifica el precio; tus cambios se guardan.</p>
+      <div class="promocion-full">
+        <div><strong>Plan Full · 8 actividades</strong><p>Incluye todas las actividades iniciales, con 15% de descuento.</p></div>
+        <button id="boton-full" class="boton boton-principal" type="button">Elegir Plan Full</button>
+      </div>
+      <div id="contenedor-plan" class="lista-rutinas" aria-live="polite"></div>
+      <div class="totales-plan">
+        <div><span>Actividades seleccionadas</span><strong id="total-actividades">0</strong></div>
+        <div><span>Tiempo total</span><strong id="total-minutos">0 min</strong></div>
+        <div><span>Calorías estimadas</span><strong id="total-calorias">0 kcal</strong></div>
+      </div>
+      <div class="resumen-precios">
+        <div><span>Subtotal</span><strong id="subtotal-precio">$0</strong></div>
+        <div><span>Descuento Full (15%)</span><strong id="descuento-precio">- $0</strong></div>
+        <div class="precio-final"><span>Total a pagar</span><strong id="total-precio">$0</strong></div>
+        <p id="estado-full" class="nota" aria-live="polite"></p>
+      </div>
+      <p class="nota">Precios ficticios en ARS. El descuento se aplica a las ocho actividades iniciales; se aplica solo a esas ocho actividades. Calorías orientativas por una sesión de cada actividad.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-planificacion">
+      <p class="paso">PASO 3 · PLANIFICAR</p>
+      <h2 id="titulo-planificacion">Te ayudamos a planificar tu semana</h2>
+      <p class="texto-secundario">Decidí cuántos días podés entrenar y cuáles son. La propuesta se ajustará a tu disponibilidad; no te asignaremos días sin consultarte.</p>
+      <form id="form-dias" class="form-dias">
+        <label>Días de entrenamiento (1 a 7)
+          <input id="dias" type="number" min="1" max="7" step="1" required>
+        </label>
+        <button class="boton boton-principal" type="submit">Continuar al paso 4</button>
+      </form>
+      <fieldset class="dias-disponibles"><legend>¿Qué días de la semana podés entrenar?</legend>
+        <div id="selector-dias" class="lista-dias"></div>
+        <p id="ayuda-dias" class="nota" aria-live="polite">Marcá los días en los que tenés disponibilidad.</p>
+      </fieldset>
+      <p id="resultado-dias" class="resultado-dias" aria-live="polite"></p>
+    </section>
+    <p id="consejo" class="aviso" role="status" aria-live="polite"></p>
+
+    <section id="paso-4" class="panel panel-semana" aria-labelledby="titulo-generar-semana">
+      <p class="paso">PASO 4 · ORGANIZAR LA SEMANA</p>
+      <h2 id="titulo-generar-semana">Generá tu semana de entrenamiento</h2>
+      <p class="texto-secundario">Puedes mover la sesión al día que prefieras. Si una fecha te permite el cambio, es porque la actividad se realiza ese día.</p>
+      <p id="recomendacion-semana" class="consejo-semana" aria-live="polite"></p>
+      <div class="acciones-semana">
+        <button id="boton-generar-semana" class="boton boton-principal" type="button">Generar mi semana</button>
+        <button id="boton-dias-recomendados" class="boton boton-secundario" type="button" hidden>Usar días recomendados</button>
+      </div>
+      <p id="ayuda-mover" class="nota" hidden>Para cambiar una actividad de día, usá el selector «Mover a». El simulador comprobará las reglas antes de realizar el cambio.</p>
+      <div id="semana-generada" class="cuadricula-semana" aria-live="polite"></div>
+      <p class="nota">Esta distribución es una simulación educativa, no un plan individual de entrenamiento. El tiempo de recuperación también depende de intensidad, experiencia y condición física.</p>
+    </section>
+
+    <section class="panel panel-compra" aria-labelledby="titulo-compra">
+      <p class="paso">RESUMEN FINAL</p>
+      <h2 id="titulo-compra">Resumen de tu compra</h2>
+      <p class="texto-secundario">Revisá las actividades que elegiste y el importe de tu plan.</p>
+      <p id="compra-actividades" class="texto-secundario" aria-live="polite">Todavía no seleccionaste actividades.</p>
+      <div class="resumen-precios">
+        <div><span>Actividades</span><strong id="compra-cantidad">0</strong></div>
+        <div><span>Subtotal</span><strong id="compra-subtotal">$0</strong></div>
+        <div><span>Descuento Full (15%)</span><strong id="compra-descuento">- $0</strong></div>
+        <div class="precio-final"><span>Total</span><strong id="compra-total">$0</strong></div>
+      </div>
+      <div class="acciones-compra">
+        <button type="button" class="boton boton-no-disponible" disabled title="Próximamente">Comprar</button>
+        <button type="button" class="boton boton-no-disponible" disabled title="Próximamente">¿Tenés dudas? Escribinos</button>
+      </div>
+      <p class="nota">Opciones demostrativas no habilitadas. No se realizan compras ni se envían mensajes. Precios ficticios en ARS.</p>
+    </section>
+
+    <footer>pre entrega 9 y 10</footer>
+  </main>
+</body>
+</html>

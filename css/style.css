@@ -1,0 +1,109 @@
+:root {font-family: Arial, Helvetica, sans-serif; color:#243746; background:#f2f6f8;}
+* {box-sizing:border-box;}
+body {margin:0;}
+.contenedor {max-width:1050px;margin:0 auto;padding:30px 20px 24px;}
+.encabezado {background:#143d4d;color:white;padding:34px;border-radius:18px;margin-bottom:22px;}
+.etiqueta {letter-spacing:2px;text-transform:uppercase;font-size:12px;font-weight:bold;color:#aee9d8;}
+h1 {font-size:clamp(26px,4vw,38px);margin:12px 0;}
+h2 {font-size:21px;margin:0 0 17px;}
+h3 {font-size:19px;margin:9px 0;}
+.encabezado p:last-child {color:#d3e3e8;}
+.panel {background:#fff;border:1px solid #d9e5e8;border-radius:16px;padding:25px;margin-bottom:20px;box-shadow:0 4px 16px #163d4a0b;}
+.campos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px;}
+label {display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:bold;color:#395260;}
+input,select {width:100%;font:inherit;padding:12px;border:1px solid #b9cbd1;border-radius:9px;background:white;color:#243746;}
+input:focus,select:focus {outline:2px solid #1d8c78;outline-offset:1px;}
+.boton {cursor:pointer;border:0;border-radius:9px;padding:12px 17px;font-weight:bold;font-size:14px;}
+.boton-principal {background:#177c6b;color:white;}
+.boton-principal:hover {background:#0f6356;}
+.boton-secundario {background:#e3f4ef;color:#116759;}
+.boton-eliminar {background:#fff0ed;color:#9e3f33;border:1px solid #efc8c1;}
+.boton:hover {filter:brightness(.95);}
+.mensaje {margin:0 0 18px;border-radius:10px;min-height:0;}
+.mensaje:not(:empty) {padding:13px 16px;border:1px solid transparent;}
+.mensaje-exito:not(:empty) {background:#e6f5ec;color:#146341;border-color:#b2dcc5;}
+.mensaje-error:not(:empty) {background:#fff0ed;color:#993b32;border-color:#efc8c1;}
+.cabecera-seccion {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.texto-secundario {color:#657985;margin:0 0 15px;}
+.insignia {background:#e3f4ef;color:#13695b;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:bold;}
+.filtros {display:grid;grid-template-columns:2fr 1fr;gap:15px;margin:10px 0 20px;}
+.lista-rutinas {display:grid;gap:12px;}
+.tarjeta-rutina {border:1px solid #d8e4e9;background:#f9fcfd;border-radius:13px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
+.tarjeta-rutina p {margin:7px 0;color:#526b78;font-size:14px;}
+.nivel {background:#e6eff4;color:#365a6b;padding:5px 9px;font-size:12px;border-radius:6px;font-weight:bold;}
+.tarjeta-rutina .calorias-rutina {font-weight:bold;color:#137965;}
+.acciones-rutina {display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;}
+.sin-resultados {padding:22px;color:#526b78;text-align:center;border:1px dashed #adc8d0;border-radius:12px;}
+.form-dias {display:flex;gap:15px;align-items:end;margin:15px 0;}
+.form-dias label {max-width:250px;flex:1;}
+.resultado-dias:not(:empty) {background:#ebf4f7;padding:12px;border-radius:8px;}
+.total-calorias {border-top:1px solid #dbe6e8;padding-top:20px;margin-top:22px;display:flex;justify-content:space-between;gap:14px;align-items:center;}
+.total-calorias strong {font-size:25px;color:#127c6b;white-space:nowrap;}
+.nota {color:#748791;font-size:12px;}
+footer {text-align:center;color:#71838d;font-size:12px;padding:12px 0;}
+@media(max-width:650px) {.campos,.filtros {grid-template-columns:1fr;}.tarjeta-rutina {align-items:stretch;flex-direction:column;}.acciones-rutina {justify-content:flex-start;}.form-dias {align-items:stretch;flex-direction:column;}.form-dias label {max-width:none;}.total-calorias {align-items:flex-start;flex-direction:column;}}
+/* Secciones y resumen de actividades seleccionadas */
+.paso {color:#177c6b;letter-spacing:1.3px;font-size:12px;font-weight:800;margin:0 0 9px;}
+.panel-destacado {border:2px solid #9bd7c6;background:#f7fcfa;}
+.tarjeta-elegida {background:#fff;border-color:#a7d5c7;}
+.totales-plan {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;}
+.totales-plan div {background:#e3f4ef;border-radius:12px;padding:17px;display:flex;flex-direction:column;gap:8px;}
+.totales-plan span {font-size:13px;color:#396b60;}
+.totales-plan strong {font-size:24px;color:#116759;}
+@media(max-width:650px) {.totales-plan {grid-template-columns:1fr;}}
+
+/* TP9: información diferida y estados de carga asíncrona */
+.aviso {margin:0 0 15px;border-radius:10px;color:#235a70;}
+.aviso:not(:empty) {background:#e8f4fb;border:1px solid #bcdce9;padding:13px 16px;}
+.zona-carga {display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#eef7f6;border-radius:12px;padding:13px 15px;margin:10px 0 18px;}
+.estado-carga {margin:0;color:#205b52;font-size:14px;font-weight:bold;}
+.estado-carga.error {color:#a13f32;}
+.controles-carga {display:flex;flex-wrap:wrap;gap:8px;}
+.boton-prueba {background:#fff1ed;color:#9b3f35;border:1px solid #e7bdb5;}
+.boton:disabled {opacity:.5;cursor:wait;}
+@media(max-width:650px) {.controles-carga {width:100%;}.controles-carga .boton {flex:1;}}
+
+/* Ampliación: precios y selección de Plan Full. */
+.promocion-full { display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:#e8f3ef; border:1px solid #9fcdbb; border-radius:12px; padding:18px; margin:18px 0; }
+.promocion-full strong { color:#164638; font-size:1.1rem; }
+.promocion-full p { margin:6px 0 0; color:#31584c; }
+.resumen-precios { margin-top:18px; border:1px solid #cbd9d6; border-radius:12px;
+  padding:18px; background:#f6faf8; }
+.resumen-precios > div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; }
+.resumen-precios strong { font-variant-numeric:tabular-nums; }
+.resumen-precios .precio-final { border-top:1px solid #cbd9d6; margin-top:10px; padding-top:14px;
+  font-size:1.3rem; color:#115d49; font-weight:700; }
+@media (max-width:620px) { .promocion-full { flex-direction:column; align-items:flex-start; } }
+
+/* Paso 4: recomendación y distribución semanal. */
+.panel-semana {border:1px solid #b9d9d0;}
+.consejo-semana {padding:15px;background:#eaf5f1;border-left:4px solid #177c6b;border-radius:8px;color:#284e42;line-height:1.5;}
+.acciones-semana {display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 20px;}
+[hidden] {display:none !important;}
+.cuadricula-semana {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;}
+.tarjeta-dia {background:#f8fbfc;border:1px solid #cadde1;border-radius:12px;padding:16px;}
+.tarjeta-dia h3 {font-size:17px;color:#136a5b;margin:0 0 10px;}
+.actividades-dia {margin:0;padding-left:20px;line-height:1.7;color:#385665;font-size:14px;}
+
+.acciones-reinicio {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 20px;}
+.acciones-reinicio .nota {margin:0;}
+
+/* Días elegidos y cambios de actividades entre días. */
+.dias-disponibles {border:1px solid #c9dcdf;border-radius:12px;padding:16px;margin:16px 0;}
+.dias-disponibles legend {font-weight:bold;color:#2c5360;padding:0 8px;}
+.lista-dias {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 12px;}
+.opcion-dia {display:flex;flex-direction:row;align-items:center;gap:9px;background:#f2f8f7;padding:11px;border-radius:9px;font-size:14px;cursor:pointer;}
+.opcion-dia input {width:auto;accent-color:#177c6b;}
+.actividad-movible {padding:10px 0;border-top:1px solid #dfe9eb;}
+.actividad-movible p {margin:0 0 7px;font-size:14px;color:#274f5a;font-weight:600;}
+.actividad-movible label {font-size:12px;font-weight:normal;}
+.actividad-movible select {padding:8px;font-size:13px;}
+
+/* Paso 3: navegación y resumen demostrativo al final del recorrido. */
+#paso-4 {scroll-margin-top:18px;}
+.panel-compra {border:1px solid #bdd8d0;}
+.acciones-compra {display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;}
+.boton-no-disponible {background:#cbd2d6;color:#4d5b64;cursor:not-allowed;opacity:.8;}
+.boton-no-disponible:hover {background:#929ca3;color:#fff;filter:none;}
+.boton-no-disponible:disabled {cursor:not-allowed;}

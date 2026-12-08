@@ -1,0 +1,66 @@
+[
+  {
+    "nombre": "Fuerza y Pesas",
+    "duracionMinutos": 60,
+    "caloriasPorMinuto": 7,
+    "nivelDificultad": "Avanzado",
+    "cantidadEjercicios": 10,
+    "esBase": true
+  },
+  {
+    "nombre": "Cardio HIIT",
+    "duracionMinutos": 45,
+    "caloriasPorMinuto": 10,
+    "nivelDificultad": "Intermedio",
+    "cantidadEjercicios": 7,
+    "esBase": true
+  },
+  {
+    "nombre": "Yoga y Movilidad",
+    "duracionMinutos": 30,
+    "caloriasPorMinuto": 4,
+    "nivelDificultad": "Principiante",
+    "cantidadEjercicios": 4,
+    "esBase": true
+  },
+  {
+    "nombre": "Natación",
+    "duracionMinutos": 50,
+    "caloriasPorMinuto": 8,
+    "nivelDificultad": "Intermedio",
+    "cantidadEjercicios": 8,
+    "esBase": true
+  },
+  {
+    "nombre": "Aquagym",
+    "duracionMinutos": 45,
+    "caloriasPorMinuto": 5,
+    "nivelDificultad": "Principiante",
+    "cantidadEjercicios": 4,
+    "esBase": true
+  },
+  {
+    "nombre": "Pilates",
+    "duracionMinutos": 50,
+    "caloriasPorMinuto": 5,
+    "nivelDificultad": "Intermedio",
+    "cantidadEjercicios": 6,
+    "esBase": true
+  },
+  {
+    "nombre": "Hyrox",
+    "duracionMinutos": 60,
+    "caloriasPorMinuto": 11,
+    "nivelDificultad": "Avanzado",
+    "cantidadEjercicios": 12,
+    "esBase": true
+  },
+  {
+    "nombre": "Ciclismo indoor",
+    "duracionMinutos": 45,
+    "caloriasPorMinuto": 9,
+    "nivelDificultad": "Principiante",
+    "cantidadEjercicios": 4,
+    "esBase": true
+  }
+]
