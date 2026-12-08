@@ -1,7 +1,3 @@
-// TP9 + TP10. Continúa el simulador del TP8 e incorpora Fetch API y Toastify.
-// Simulador de entrenamiento: catálogo, planes y cálculo de precios.
-// Profesor: FOS con =>, retornos implícitos cuando corresponde y switch-case.
-
 class Rutina {
     constructor(nombre, duracionMinutos, caloriasPorMinuto, nivelDificultad, cantidadEjercicios, esBase = false) {
         this.nombre = nombre;
@@ -21,7 +17,6 @@ class Rutina {
     }
 
     obtenerPlan() {
-        // Se compara la cantidad de ejercicios con el tramo correspondiente.
         if (this.cantidadEjercicios <= 4) {
             return "Básico";
         } else if (this.cantidadEjercicios <= 8) {
@@ -31,7 +26,6 @@ class Rutina {
     }
 
     calcularPrecio() {
-        // Cada rutina cuesta según la cantidad de ejercicios que incluye.
         switch (this.obtenerPlan()) {
             case "Básico":
                 return 8000;
@@ -58,9 +52,6 @@ const totalDescuento = document.getElementById("descuento-precio");
 const totalPrecio = document.getElementById("total-precio");
 const estadoFull = document.getElementById("estado-full");
 const botonFull = document.getElementById("boton-full");
-const formularioDias = document.getElementById("form-dias");
-const inputDias = document.getElementById("dias");
-const resultadoDias = document.getElementById("resultado-dias");
 
 const formatoPrecio = precio => "$" + precio.toLocaleString("es-AR");
 const copiarRutina = rutina => new Rutina(rutina.nombre, rutina.duracionMinutos,
@@ -75,22 +66,8 @@ const botonRecargar = document.getElementById("boton-recargar");
 const botonError = document.getElementById("boton-error");
 const consejo = document.getElementById("consejo");
 
-// Convertimos los datos guardados en instancias de la clase, incluidas las rutinas del TP8.
-function convertirRutina(datos) {
-    const base = catalogoRutinas.find(rutina => rutina.nombre === datos.nombre);
-    const ejercicios = Number.isInteger(datos.cantidadEjercicios) && datos.cantidadEjercicios >= 1
-        ? datos.cantidadEjercicios : (base ? base.cantidadEjercicios : 4);
-    return new Rutina(datos.nombre, datos.duracionMinutos, datos.caloriasPorMinuto,
-        datos.nivelDificultad, ejercicios, base ? base.esBase : false);
-}
-
 function guardarDatos() {
     localStorage.setItem("tp8MiPlan", JSON.stringify(miPlan));
-
-}
-
-function guardarDias(dias) {
-    localStorage.setItem("tp8Dias", dias);
 }
 
 function mostrarMensaje(texto, esError) {
@@ -107,7 +84,6 @@ function mostrarMensaje(texto, esError) {
     }
 }
 
-// FOS: filter devuelve el array filtrado; forEach crea las tarjetas del DOM.
 function mostrarRutinas() {
     contenedorCatalogo.innerHTML = "";
     const rutinasFiltradas = catalogoRutinas.filter(rutina =>
@@ -186,7 +162,7 @@ function mostrarPlan() {
         contenedorPlan.appendChild(tarjeta);
     });
     actualizarTotales();
-    mostrarRecomendacion();
+    mostrarHorarios();
 }
 
 function actualizarTotales() {
@@ -196,7 +172,6 @@ function actualizarTotales() {
     const fullCompleto = nombresBase.every(nombre =>
         miPlan.some(rutina => rutina.nombre === nombre && rutina.esBase)
     );
-    // Si hay Full, el descuento corresponde únicamente a las ocho rutinas base.
     const subtotalBase = miPlan.filter(rutina => rutina.esBase)
         .reduce((total, rutina) => total + rutina.calcularPrecio(), 0);
     const descuento = fullCompleto ? subtotalBase * 0.15 : 0;
@@ -232,275 +207,89 @@ botonFull.addEventListener("click", () => {
     mostrarMensaje("Seleccionaste el Plan Full con 15% de descuento.", false);
 });
 
-// Planificación orientativa: la persona elige sus días y puede reorganizar las actividades.
-// La categoría interna "Principiante" se usa solo como aproximación didáctica
-// de una actividad de baja intensidad; no es una evaluación clínica de esfuerzo.
 const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-const diasSugeridos = {
-    1: ["Miércoles"],
-    2: ["Martes", "Viernes"],
-    3: ["Lunes", "Miércoles", "Viernes"],
-    4: ["Lunes", "Martes", "Jueves", "Sábado"],
-    5: ["Lunes", "Martes", "Miércoles", "Viernes", "Sábado"],
-    6: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
-    7: diasSemana
+const disponibilidad = {
+    "Fuerza y Pesas": [0, 1, 2, 3, 4, 5, 6],
+    "Cardio HIIT": [0, 2, 4],
+    "Yoga y Movilidad": [1, 3, 5],
+    "Natación": [1, 3],
+    "Aquagym": [0, 2, 4],
+    "Pilates": [1, 3, 5],
+    "Hyrox": [0, 2, 4],
+    "Ciclismo indoor": [0, 2, 4, 5]
 };
-const botonGenerarSemana = document.getElementById("boton-generar-semana");
-const botonDiasRecomendados = document.getElementById("boton-dias-recomendados");
-const recomendacionSemana = document.getElementById("recomendacion-semana");
-const contenedorSemana = document.getElementById("semana-generada");
-const selectorDias = document.getElementById("selector-dias");
-const ayudaDias = document.getElementById("ayuda-dias");
-const ayudaMover = document.getElementById("ayuda-mover");
-let semanaActual = [];
+const horarios = document.getElementById("horarios-semana");
+const semanaGenerada = document.getElementById("semana-generada");
+const mensajeSemana = document.getElementById("mensaje-semana");
 
-function diasElegidos() {
-    return diasSemana.filter(nombre =>
-        document.getElementById("dia-" + nombre).checked
-    );
-}
-
-function borrarPropuesta() {
-    semanaActual = [];
-    contenedorSemana.innerHTML = "";
-    ayudaMover.hidden = true;
-}
-
-function registrarDias() {
-    // El TP7 solo almacena datos en memoria; TP9 y TP10 también usan localStorage.
-    localStorage.setItem("tp8Dias", inputDias.value);
-    localStorage.setItem("tp8DiasSemana", JSON.stringify(diasElegidos()));
-}
-
-function crearSelectorDias() {
-    diasSemana.forEach(nombre => {
-        const etiqueta = document.createElement("label");
-        etiqueta.className = "opcion-dia";
-        const casilla = document.createElement("input");
-        casilla.type = "checkbox";
-        casilla.id = "dia-" + nombre;
-        casilla.value = nombre;
-        etiqueta.appendChild(casilla);
-        etiqueta.appendChild(document.createTextNode(nombre));
-        selectorDias.appendChild(etiqueta);
-        casilla.addEventListener("change", () => {
-            const elegidos = diasElegidos();
-            registrarDias();
-            mostrarRecomendacion();
-        });
-    });
-}
-
-function capacidadDia(actividades) {
-    const avanzadas = actividades.filter(rutina => rutina.nivelDificultad === "Avanzado").length;
-    const bajaIntensidad = actividades.some(rutina => rutina.nivelDificultad === "Principiante");
-    return avanzadas <= 2 &&
-        (actividades.length <= 2 || (actividades.length === 3 && bajaIntensidad));
-}
-
-function distribuirActividades(nombresDias) {
-    if (nombresDias.length < 1 || nombresDias.length > 7) {
-        return null;
-    }
-    const dias = nombresDias.map(nombre => ({ nombre, actividades: [] }));
-    const orden = [
-        ...miPlan.filter(rutina => rutina.nivelDificultad === "Avanzado"),
-        ...miPlan.filter(rutina => rutina.nivelDificultad === "Intermedio"),
-        ...miPlan.filter(rutina => rutina.nivelDificultad === "Principiante")
-    ];
-
-    // Repartimos primero las actividades avanzadas y luego equilibramos el resto.
-    // El algoritmo busca una distribución válida dentro de los días indicados.
-    function ubicar(indice) {
-        if (indice === orden.length) {
-            return true;
-        }
-        const rutina = orden[indice];
-        const disponibles = [...dias].sort((a, b) => a.actividades.length - b.actividades.length);
-        let longitudAnterior = -1;
-        for (const dia of disponibles) {
-            // Evita repetir alternativas equivalentes cuando dos días están vacíos.
-            if (dia.actividades.length === 0 && longitudAnterior === 0) {
-                continue;
-            }
-            const propuesta = [...dia.actividades, rutina];
-            if (capacidadDia(propuesta)) {
-                dia.actividades.push(rutina);
-                if (ubicar(indice + 1)) {
-                    return true;
-                }
-                dia.actividades.pop();
-            }
-            longitudAnterior = dia.actividades.length;
-        }
-        return false;
-    }
-    return ubicar(0) ? dias : null;
-}
-
-function minimoDiasRecomendados() {
-    for (let cantidad = 1; cantidad <= 7; cantidad++) {
-        if (distribuirActividades(diasSugeridos[cantidad])) {
-            return cantidad;
-        }
-    }
-    return 0;
-}
-
-function mostrarRecomendacion() {
-    borrarPropuesta();
-    const minimo = miPlan.length > 0 ? minimoDiasRecomendados() : 0;
-    const seleccionados = diasElegidos();
-    const cantidad = inputDias.value === "" ? 0 : Number(inputDias.value);
-    botonDiasRecomendados.hidden = true;
-    ayudaDias.textContent = `Días marcados: ${seleccionados.length} de ${cantidad || 0}. ${seleccionados.join(", ") || "Elegí los días que te convengan"}.`;
-
+function mostrarHorarios() {
+    horarios.innerHTML = "";
+    semanaGenerada.innerHTML = "";
+    mensajeSemana.textContent = "";
     if (miPlan.length === 0) {
-        recomendacionSemana.textContent = "Primero elegí las actividades que querés incluir en tu semana.";
-    } else if (minimo === 0) {
-        recomendacionSemana.textContent = "La cantidad de actividades supera los límites de esta planificación semanal. Quitá algunas para generar una propuesta.";
+        horarios.textContent = "Elegí actividades en Mi plan para consultar su disponibilidad.";
     } else {
-        recomendacionSemana.textContent = `Para tus ${miPlan.length} actividades, te recomiendo al menos ${minimo} ${minimo === 1 ? "día" : "días"} por semana. Máximo 2 actividades por día, o 3 si alguna de ellas es de baja intensidad. Evitamos juntar más de 2 actividades de alto impacto el mismo día.`;
-        if (cantidad < minimo) {
-            botonDiasRecomendados.hidden = false;
-        }
+        const tabla = document.createElement("table");
+        tabla.className = "tabla-horarios";
+        tabla.innerHTML = `<thead><tr><th>Actividad</th>${diasSemana.map(dia => `<th>${dia.slice(0, 3)}</th>`).join("")}</tr></thead>`;
+        const cuerpo = document.createElement("tbody");
+        miPlan.forEach(rutina => {
+            const fila = document.createElement("tr");
+            const nombre = document.createElement("th");
+            nombre.textContent = rutina.nombre;
+            fila.appendChild(nombre);
+            diasSemana.forEach((dia, indice) => {
+                const celda = document.createElement("td");
+                const disponible = disponibilidad[rutina.nombre].includes(indice);
+                celda.textContent = disponible ? "✓" : "—";
+                celda.className = disponible ? "disponible" : "no-disponible";
+                celda.setAttribute("aria-label", disponible ? "Disponible" : "No disponible");
+                fila.appendChild(celda);
+            });
+            cuerpo.appendChild(fila);
+        });
+        tabla.appendChild(cuerpo);
+        horarios.appendChild(tabla);
     }
 }
-
-function mostrarSemana() {
-    contenedorSemana.innerHTML = "";
-    ayudaMover.hidden = semanaActual.length === 0;
-    semanaActual.forEach(dia => {
-        const tarjeta = document.createElement("article");
-        tarjeta.className = "tarjeta-dia";
-        const titulo = document.createElement("h3");
-        titulo.textContent = dia.nombre;
-        tarjeta.appendChild(titulo);
-        if (dia.actividades.length === 0) {
-            const descanso = document.createElement("p");
-            descanso.className = "nota";
-            descanso.textContent = "Sin actividades asignadas";
-            tarjeta.appendChild(descanso);
-        }
-        dia.actividades.forEach(rutina => {
-            const actividad = document.createElement("div");
-            actividad.className = "actividad-movible";
-            const detalle = document.createElement("p");
-            detalle.textContent = `${rutina.nombre} · ${rutina.duracionMinutos} min`;
-            actividad.appendChild(detalle);
-            const etiqueta = document.createElement("label");
-            etiqueta.textContent = "Mover a";
-            const selector = document.createElement("select");
-            selector.setAttribute("aria-label", "Mover " + rutina.nombre + " a otro día");
-            semanaActual.forEach(destino => {
-                const opcion = document.createElement("option");
-                opcion.value = destino.nombre;
-                opcion.textContent = destino.nombre;
-                selector.appendChild(opcion);
-            });
-            selector.value = dia.nombre;
-            selector.addEventListener("change", () => {
-                const destino = semanaActual.find(d => d.nombre === selector.value);
-                const nuevaDistribucion = [...destino.actividades, rutina];
-                if (capacidadDia(nuevaDistribucion)) {
-                    dia.actividades.splice(dia.actividades.indexOf(rutina), 1);
-                    destino.actividades.push(rutina);
-                    mostrarSemana();
-                    mostrarMensaje(`Moviste ${rutina.nombre} al ${destino.nombre.toLowerCase()}.`, false);
-                } else {
-                    selector.value = dia.nombre;
-                    mostrarMensaje("No se puede mover: máximo 2 por día, o 3 si hay una de baja intensidad; no pueden juntarse más de 2 actividades de alto impacto.", true);
-                }
-            });
-            etiqueta.appendChild(selector);
-            actividad.appendChild(etiqueta);
-            tarjeta.appendChild(actividad);
-        });
-        contenedorSemana.appendChild(tarjeta);
-    });
-}
-
-botonGenerarSemana.addEventListener("click", () => {
-    const cantidad = Number(inputDias.value);
-    const elegidos = diasElegidos();
-    const minimo = minimoDiasRecomendados();
+function organizarSemana() {
+    semanaGenerada.innerHTML = "";
     if (miPlan.length === 0) {
-        mostrarMensaje("Elegí al menos una actividad del catálogo.", true);
-    } else if (inputDias.value === "" || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > 7) {
-        mostrarMensaje("Indicá entre 1 y 7 días para generar la semana.", true);
-    } else if (elegidos.length !== cantidad) {
-        mostrarMensaje(`Elegiste ${cantidad} día(s), pero marcaste ${elegidos.length}. Seleccioná exactamente ${cantidad} días de la semana.`, true);
-    } else if (minimo === 0) {
-        mostrarMensaje("Hay demasiadas actividades para organizarlas con estos límites.", true);
-    } else if (cantidad < minimo) {
-        botonDiasRecomendados.hidden = false;
-        mostrarMensaje(`Para tus actividades te recomiendo al menos ${minimo} días. Podés modificar el número y elegir los días que te convengan.`, true);
+        mostrarMensaje("Primero seleccioná actividades del catálogo.", true);
     } else {
-        const distribucion = distribuirActividades(elegidos);
-        if (distribucion) {
-            semanaActual = distribucion;
-            mostrarSemana();
-            mostrarMensaje("Generamos tu propuesta usando solamente los días que elegiste. Podés mover las actividades.", false);
-        } else {
-            mostrarMensaje("No encontramos una distribución para esos días con las reglas establecidas. Probá sumar un día.", true);
-        }
-    }
-});
-
-botonDiasRecomendados.addEventListener("click", () => {
-    const minimo = minimoDiasRecomendados();
-    if (minimo > 0) {
-        inputDias.value = minimo;
-        diasSemana.forEach(nombre => {
-            document.getElementById("dia-" + nombre).checked = false;
+        const semana = diasSemana.map(() => []);
+        miPlan.forEach(rutina => {
+            const opciones = disponibilidad[rutina.nombre];
+            const comienzo = Math.floor(Math.random() * opciones.length);
+            const orden = opciones.slice(comienzo).concat(opciones.slice(0, comienzo));
+            const dia = orden.find(indice => semana[indice].length < 2);
+            if (dia !== undefined) {
+                semana[dia].push(rutina);
+            }
         });
-        registrarDias();
-        mostrarDias(minimo);
-        mostrarRecomendacion();
-        mostrarMensaje(`Te recomiendo ${minimo} días. Ahora elegí cuáles días de la semana tenés disponibles.`, false);
-    }
-});
-
-inputDias.addEventListener("input", () => {
-    registrarDias();
-    mostrarRecomendacion();
-});
-
-function mostrarDias(dias) {
-    switch (dias) {
-        case 0:
-            resultadoDias.textContent = "Esta semana elegiste descansar.";
-            break;
-        case 1:
-        case 2:
-            resultadoDias.textContent = "Planificaste menos de 3 días de entrenamiento.";
-            break;
-        default:
-            resultadoDias.textContent = `Planificaste ${dias} días de entrenamiento.`;
+        semana.forEach((actividades, indice) => {
+            if (actividades.length > 0) {
+                const tarjeta = document.createElement("article");
+                tarjeta.className = "tarjeta-dia";
+                tarjeta.innerHTML = `<h3>${diasSemana[indice]}</h3>`;
+                const lista = document.createElement("ul");
+                lista.className = "actividades-dia";
+                actividades.forEach(rutina => {
+                    const item = document.createElement("li");
+                    item.textContent = rutina.nombre + " · " + rutina.duracionMinutos + " min";
+                    lista.appendChild(item);
+                });
+                tarjeta.appendChild(lista);
+                semanaGenerada.appendChild(tarjeta);
+            }
+        });
+        const asignadas = semana.reduce((total, dia) => total + dia.length, 0);
+        mensajeSemana.textContent = "Propuesta de " + asignadas + " de " + miPlan.length + " actividades. Podés generar otra opción.";
+        mostrarMensaje("Propuesta semanal generada.", false);
     }
 }
 
-formularioDias.addEventListener("submit", evento => {
-    evento.preventDefault();
-    const dias = Number(inputDias.value);
-    if (inputDias.value === "" || !Number.isInteger(dias) || dias < 1 || dias > 7) {
-        resultadoDias.textContent = "Ingresá un número entero entre 1 y 7.";
-    } else {
-        registrarDias();
-        mostrarDias(dias);
-        mostrarRecomendacion();
-        if (dias !== diasElegidos().length) {
-            mostrarMensaje("Marcá exactamente " + dias + " días concretos para continuar.", true);
-        } else if (miPlan.length === 0) {
-            mostrarMensaje("Antes de continuar, elegí al menos una actividad del catálogo.", true);
-        } else {
-            document.getElementById("paso-4").scrollIntoView({ behavior: "smooth", block: "start" });
-            mostrarMensaje("Días confirmados. Continuá en el paso 4 para generar tu semana.", false);
-        }
-    }
-});
-
-crearSelectorDias();
+document.getElementById("boton-generar-semana").addEventListener("click", organizarSemana);
 inputBusqueda.addEventListener("input", mostrarRutinas);
 selectNivel.addEventListener("change", mostrarRutinas);
 
@@ -510,21 +299,21 @@ function prepararRutinas(datos) {
             if (Array.isArray(datos) && datos.length > 0) {
                 resolve(datos);
             } else {
-                reject(new Error("El archivo no contiene una lista válida de actividades."));
+                reject(new Error("El archivo JSON no contiene actividades válidas."));
             }
         }, 800);
     });
 }
 
+let planRecuperado = false;
 async function cargarCatalogo(simularError) {
     if (!cargandoCatalogo) {
         cargandoCatalogo = true;
         botonRecargar.disabled = true;
         botonError.disabled = true;
         botonFull.disabled = true;
+        estadoCarga.textContent = "Cargando catálogo...";
         estadoCarga.className = "estado-carga";
-        estadoCarga.textContent = "Cargando catálogo desde rutinas.json...";
-
         try {
             const ruta = simularError ? "./data/no-existe.json" : "./data/rutinas.json";
             const respuesta = await fetch(ruta);
@@ -533,38 +322,38 @@ async function cargarCatalogo(simularError) {
             }
             const datosJSON = await respuesta.json();
             const datos = await prepararRutinas(datosJSON);
-            // El JSON es la fuente de verdad de las ocho actividades iniciales.
-            const iniciales = datos.map(datosRutina => new Rutina(datosRutina.nombre,
-                datosRutina.duracionMinutos, datosRutina.caloriasPorMinuto,
-                datosRutina.nivelDificultad, datosRutina.cantidadEjercicios, true));
-
-            // En esta versión el catálogo proviene siempre del JSON del TP10.
-            catalogoRutinas.splice(0, catalogoRutinas.length, ...iniciales);
+            const rutinas = datos.map(dato => new Rutina(dato.nombre, dato.duracionMinutos,
+                dato.caloriasPorMinuto, dato.nivelDificultad, dato.cantidadEjercicios, true));
+            catalogoRutinas.splice(0, catalogoRutinas.length, ...rutinas);
             catalogoCargado = true;
-
-            // Restauramos el plan una única vez después de cargar el catálogo base.
             if (!planRecuperado) {
-                const guardado = JSON.parse(localStorage.getItem("tp8MiPlan") ?? "[]");
-                if (!Array.isArray(guardado)) {
-                    throw new Error("El plan guardado no es válido.");
+                let guardadas = [];
+                try {
+                    guardadas = JSON.parse(localStorage.getItem("tp8MiPlan") ?? "[]");
+                    if (!Array.isArray(guardadas)) {
+                        guardadas = [];
+                    }
+                } catch (errorGuardado) {
+                    guardadas = [];
+                    localStorage.removeItem("tp8MiPlan");
                 }
-                guardado.forEach(datosRutina => {
-                    const existe = miPlan.some(rutina => rutina.nombre.toLowerCase() === datosRutina.nombre.toLowerCase());
-                    const disponible = catalogoRutinas.some(rutina => rutina.nombre === datosRutina.nombre);
-                    if (!existe && disponible) {
-                        miPlan.push(convertirRutina(datosRutina));
+                guardadas.forEach(dato => {
+                    const disponible = catalogoRutinas.find(rutina => rutina.nombre === dato.nombre);
+                    if (disponible && !miPlan.some(rutina => rutina.nombre === dato.nombre)) {
+                        miPlan.push(new Rutina(dato.nombre, dato.duracionMinutos, dato.caloriasPorMinuto,
+                            dato.nivelDificultad, dato.cantidadEjercicios, true));
                     }
                 });
                 planRecuperado = true;
             }
             mostrarRutinas();
             mostrarPlan();
-            estadoCarga.textContent = catalogoRutinas.length + " rutinas cargadas correctamente.";
+            estadoCarga.textContent = catalogoRutinas.length + " actividades cargadas.";
             mostrarMensaje("Catálogo cargado correctamente.", false);
         } catch (error) {
             estadoCarga.className = "estado-carga error";
-            estadoCarga.textContent = "No se pudo cargar el catálogo. Revisá la conexión y usá Volver a cargar.";
-            mostrarMensaje("No se pudo cargar el catálogo: " + error.message, true);
+            estadoCarga.textContent = "No se pudo cargar el catálogo. Usá Volver a cargar.";
+            mostrarMensaje("Error de carga: " + error.message, true);
         } finally {
             cargandoCatalogo = false;
             botonRecargar.disabled = false;
@@ -574,30 +363,14 @@ async function cargarCatalogo(simularError) {
     }
 }
 
-let planRecuperado = false;
 botonRecargar.addEventListener("click", () => cargarCatalogo(false));
 botonError.addEventListener("click", () => cargarCatalogo(true));
-// Refrescar comienza una planificación nueva y evita restaurar el plan anterior.
 document.getElementById("boton-refrescar").addEventListener("click", () => {
     localStorage.removeItem("tp8MiPlan");
     localStorage.removeItem("tp8Dias");
     localStorage.removeItem("tp8DiasSemana");
-    localStorage.removeItem("tp8Catalogo");
     window.location.reload();
 });
-
-
-const diasGuardados = localStorage.getItem("tp8Dias");
-const nombresGuardados = JSON.parse(localStorage.getItem("tp8DiasSemana") ?? "[]");
-if (diasGuardados !== null) {
-    inputDias.value = diasGuardados;
-    mostrarDias(Number(diasGuardados));
-}
-if (Array.isArray(nombresGuardados)) {
-    nombresGuardados.filter(nombre => diasSemana.includes(nombre)).forEach(nombre => {
-        document.getElementById("dia-" + nombre).checked = true;
-    });
-}
 
 setTimeout(() => {
     consejo.textContent = "Consejo: combiná actividades y reservá días para descansar.";

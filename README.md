@@ -1,25 +1,18 @@
-# Simulador de entrenamiento — TP9 + TP10
+# Trabajo práctico 9 y 10 — Coderhouse JavaScript
 
-## Funcionalidades
+## Simulador de entrenamiento
 
-1. Catálogo de ocho rutinas con búsqueda, nivel, cantidad de ejercicios y precios ficticios.
-2. Mi plan: elegir actividades, sumar cinco minutos o quitar una actividad. Descuento Full del 15% al seleccionar las ocho.
-3. Planificación: elegir cantidad de días (0 a 7) **y marcar cuáles** (lunes a domingo).
-4. Generar la semana: propone una sesión por actividad solo en los días marcados
-5. «Usar días recomendados» solo cambia la cantidad sugerida: el usuario debe escoger los días concretos.
+Incluye catálogo de ocho actividades, selección individual o Plan Full, precio y descuento del 15%, grilla semanal de disponibilidad ficticia, organización orientativa de una sesión por actividad, y resumen de compra con botones deshabilitados.
 
-## Contenidos del módulo
+### Ejecutar
 
-TP9–TP10 setTimeout, Promise, async/await, try/catch/finally, fetch de data/rutinas.json y Toastify mediante CDN. Se ejecuta con Live Server
+Abrir la carpeta con VS Code y **Live Server** (o servir con un servidor HTTP). No abrir `index.html` mediante `file://`, ya que `fetch()` necesita un servidor local.
 
-## Estructura
+### Contenidos
 
-- index.html
-- css/style.css
-- js/main.js
-- data/rutinas.json
+- TP7: DOM, eventos, `filter`, `forEach`, `some`, `find`, `map`, `reduce`, funciones flecha y retorno implícito.
+- TP8: `localStorage`, JSON y recuperación del plan.
+- TP9: `setTimeout`, `Promise`, `async/await`, `try/catch/finally`.
+- TP10: `fetch`, `response.ok`, `response.json()`, Toastify mediante CDN.
 
-
-## Navegación y resumen final
-- En el paso 3 se indica cuántos días y cuáles; al seleccionar **Continuar al paso 4**, el navegador se desplaza a la generación semanal si la selección es válida.
-- Al final se repiten las actividades y los importes calculados en el plan. Los botones **Comprar** y **¿Tenés dudas? Escribinos** son demostrativos y están deshabilitados.
+La disponibilidad de actividades es ficticia y se encuentra en `js/main.js`, no es un horario real ni una indicación de entrenamiento profesional. Los precios también son ficticios. El ejemplo asigna como máximo dos sesiones por día y no garantiza una distribución fisiológicamente óptima.

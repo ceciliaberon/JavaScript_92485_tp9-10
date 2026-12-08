@@ -107,3 +107,14 @@ footer {text-align:center;color:#71838d;font-size:12px;padding:12px 0;}
 .boton-no-disponible {background:#cbd2d6;color:#4d5b64;cursor:not-allowed;opacity:.8;}
 .boton-no-disponible:hover {background:#929ca3;color:#fff;filter:none;}
 .boton-no-disponible:disabled {cursor:not-allowed;}
+
+/* Horarios de ejemplo y propuesta semanal simplificada */
+.horarios-semana {overflow-x:auto;margin:18px 0 20px;}
+.tabla-horarios {width:100%;border-collapse:collapse;min-width:580px;font-size:13px;}
+.tabla-horarios th,.tabla-horarios td {padding:11px 8px;border:1px solid #dbe6e8;text-align:center;}
+.tabla-horarios th:first-child {text-align:left;min-width:145px;}
+.tabla-horarios thead {background:#e8f3ef;color:#205548;}
+.tabla-horarios .disponible {background:#def3e7;color:#10634e;font-weight:bold;}
+.tabla-horarios .no-disponible {color:#99a9b0;}
+#boton-generar-semana {margin-bottom:14px;}
+#mensaje-semana {margin:5px 0 15px;}
